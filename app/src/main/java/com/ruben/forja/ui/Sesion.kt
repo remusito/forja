@@ -312,7 +312,18 @@ fun PantallaResumen() {
     if (r == null) { LaunchedEffect(Unit) { Nav.atras() }; return }
     val total = Almacen.estado.historial.size
     Scaffold(containerColor = C.fondo, bottomBar = {
-        Box(Modifier.navigationBarsPadding().padding(16.dp)) { BotonPrincipal("Listo") { Nav.atras() } }
+        Column(Modifier.navigationBarsPadding().padding(16.dp)) {
+            val estiramientos = remember(r.sesion.id) { Estiramientos.para(r.sesion) }
+            Button(
+                { Nav.reemplazar(Pantalla.Estiramientos(r.sesion.id)) }, Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = C.verde, contentColor = Color.Black),
+            ) {
+                Icon(Icons.Rounded.SelfImprovement, null); Spacer(Modifier.width(8.dp))
+                Text("Estirar ahora · ${estiramientos.size} estiramientos", fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(8.dp))
+            BotonSecundario("Ahora no") { Nav.atras() }
+        }
     }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             item {

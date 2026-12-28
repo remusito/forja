@@ -109,6 +109,18 @@ fun PestanaEntrenar() {
                     Icon(Icons.Rounded.ChevronRight, null, tint = C.tenue)
                 }
             }
+            Spacer(Modifier.height(10.dp))
+            Tarjeta(onClick = { Nav.ir(Pantalla.Estiramientos(null)) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.SelfImprovement, null, tint = C.verde)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Estiramientos", fontWeight = FontWeight.Bold)
+                        Text("Tanda guiada para todo el cuerpo · unos 6 min", color = C.tenue, fontSize = 13.sp)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = C.tenue)
+                }
+            }
             Spacer(Modifier.height(16.dp))
         }
     }

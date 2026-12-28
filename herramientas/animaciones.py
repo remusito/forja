@@ -480,6 +480,49 @@ anim("rueda_abdominal", [P((52, 70), 135, (28, 94), (80, 90), rod="abajo", pt=-1
      carga=[{"t": "rueda"}], dur=1.2)
 
 
+# ---------------------------------------------------------------- estiramientos (posturas que se mantienen, con un leve vaivén)
+
+PARED_DCHA = {"t": "linea", "a": [102, SUELO], "b": [102, -10], "g": 3}
+PARED_IZDA = {"t": "linea", "a": [28, SUELO], "b": [28, -10], "g": 3}
+LENTO = 2.2
+
+anim("est_cuadriceps", [P(DE_PIE, 180, PIES, H(30, 4), p2=(54, 52), m2=(54, 52), rod="adelante", rod2="abajo", pt2=-120),
+                        P(DE_PIE, 178, PIES, H(30, 4), p2=(53, 49), m2=(53, 49), rod="adelante", rod2="abajo", pt2=-120)],
+     [{"t": "linea", "a": [94, SUELO], "b": [94, -10], "g": 3}], dur=LENTO)
+
+anim("est_flexor_cadera", [P((57, 74), 182, (78, TOB), H(14, 26), p2=(34, 94), pt2=-80, rod2="abajo"),
+                           P((61, 76), 186, (78, TOB), H(14, 26), p2=(34, 94), pt2=-80, rod2="abajo")], dur=LENTO)
+
+anim("est_isquios", [P((40, 92), 150, (86, 94), (80, 72), pt=160),
+                     P((40, 92), 128, (86, 94), (86, 86), pt=160)], dur=LENTO)
+
+anim("est_gluteo", [P((64, 93), -90, (64, 70), (56, 76), p2=(109, 94), rod="atras", rod2="arriba", pt=160, pt2=160, codo="arriba"),
+                    P((64, 93), -90, (60, 69), (52, 74), p2=(109, 94), rod="atras", rod2="arriba", pt=160, pt2=160, codo="arriba")], dur=LENTO)
+
+anim("est_lumbar", [P((64, 93), -90, (64, 70), (56, 76), rod="atras", pt=160, codo="arriba"),
+                    P((64, 92), -94, (60, 69), (52, 74), rod="atras", pt=160, codo="arriba")], dur=LENTO)
+
+anim("est_gemelo", [P((55, 57), 152, (76, TOB), (100, 30), p2=(30, TOB), pt2=90),
+                    P((58, 59), 145, (76, TOB), (100, 34), p2=(30, TOB), pt2=90)], [PARED_DCHA], dur=LENTO)
+
+anim("est_pecho", [P(DE_PIE, 180, (66, TOB), (30, 22), p2=(54, TOB), m2=H(2, 31), codo="abajo"),
+                   P((62, 51), 176, (68, TOB), (30, 22), p2=(56, TOB), m2=H(2, 31), codo="abajo")], [PARED_IZDA], dur=LENTO)
+
+anim("est_biceps", [P(DE_PIE, 180, (66, TOB), (30, 30), p2=(54, TOB), m2=H(2, 31)),
+                    P((62, 51), 176, (68, TOB), (30, 30), p2=(56, TOB), m2=H(2, 31))], [PARED_IZDA], dur=LENTO)
+
+anim("est_dorsal", [P((46, 55), 96, (58, TOB), (104, 56)), P((42, 57), 92, (56, TOB), (104, 58))],
+     [{"t": "linea", "a": [107, SUELO], "b": [107, -10], "g": 3}], dur=LENTO)
+
+anim("est_nino", [P((40, 87), 104, (40, 95), (104, 93), pt=-90), P((39, 89), 98, (40, 95), (104, 93), pt=-90)], dur=LENTO)
+
+anim("est_cobra", [P((58, 93), 118, (14, 94), (80, 95), pt=-95, codo="atras"),
+                   P((58, 93), 142, (14, 94), (80, 95), pt=-95, codo="atras")], dur=LENTO)
+
+anim("est_triceps", [P(DE_PIE, 180, PIES, H(-5, -11), m2=H(4, -20), codo="arriba", codo2="arriba"),
+                     P(DE_PIE, 180, PIES, H(-6, -8), m2=H(3, -17), codo="arriba", codo2="arriba")], dur=LENTO)
+
+
 # ---------------------------------------------------------------- qué animación usa cada ejercicio
 
 EJERCICIOS = {
@@ -504,6 +547,8 @@ EJERCICIOS = {
     "extension_polea": "extension_polea", "extension_cuerda": "extension_polea", "extension_sobre_cabeza": "extension_sobre_cabeza",
     "patada_triceps": "patada_triceps", "paseo_granjero": "paseo_granjero",
     "crunch": "crunch", "rueda_abdominal": "rueda_abdominal",
+    **{k: k for k in ("est_cuadriceps", "est_flexor_cadera", "est_isquios", "est_gluteo", "est_lumbar", "est_gemelo", "est_pecho",
+                      "est_biceps", "est_dorsal", "est_nino", "est_cobra", "est_triceps")},
 }
 
 

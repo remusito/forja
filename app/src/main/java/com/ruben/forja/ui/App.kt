@@ -55,6 +55,7 @@ sealed interface Pantalla {
     data object Plantillas : Pantalla
     data object Historial : Pantalla
     data object Material : Pantalla
+    data class Estiramientos(val sesionId: Long?) : Pantalla
 }
 
 enum class Pestana(val titulo: String, val icono: ImageVector) {
@@ -100,6 +101,7 @@ fun App() {
             Pantalla.Ajustes -> PantallaAjustes()
             Pantalla.Peso -> PantallaPeso()
             Pantalla.Material -> PantallaMaterial()
+            is Pantalla.Estiramientos -> PantallaEstiramientos(arriba.sesionId)
             Pantalla.Plantillas -> PantallaPlantillas()
             Pantalla.Historial -> PantallaHistorial()
         }
@@ -190,17 +192,25 @@ private fun AvisoFinDescanso() {
         if (espera > 0) delay(espera)
         if (Almacen.descansoFin != fin) return@LaunchedEffect
         Almacen.descansoFin = null
-        val aj = Almacen.estado.ajustes
-        if (aj.vibrar) runCatching {
-            val vib: Vibrator = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator
-            else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)
-            vib.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 250, 120, 250), -1))
-        }
-        if (aj.sonido) runCatching {
-            val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
-            tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 400)
-            delay(600); tg.release()
-        }
+        avisar(ctx, corto = false)
+    }
+}
+
+/** Vibración y pitido según los ajustes; [corto] para avisos suaves (empieza a contar). */
+suspend fun avisar(ctx: android.content.Context, corto: Boolean) {
+    val aj = Almacen.estado.ajustes
+    if (aj.vibrar) runCatching {
+        val vib: Vibrator = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator
+        else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)
+        vib.vibrate(if (corto) VibrationEffect.createOneShot(120, VibrationEffect.DEFAULT_AMPLITUDE)
+        else VibrationEffect.createWaveform(longArrayOf(0, 250, 120, 250), -1))
+    }
+    if (aj.sonido) runCatching {
+        val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
+        try {
+            tg.startTone(if (corto) ToneGenerator.TONE_PROP_BEEP else ToneGenerator.TONE_PROP_BEEP2, if (corto) 150 else 400)
+            delay(600)
+        } finally { tg.release() }
     }
 }
 
