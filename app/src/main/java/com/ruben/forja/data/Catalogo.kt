@@ -134,6 +134,18 @@ object Catalogo {
         e("gemelos_sentado", "Gemelos sentado", GEMELOS, MAQUINA, 1.5),
         e("gemelos_prensa", "Gemelos en prensa", GEMELOS, MAQUINA, 3.0),
         e("swing_kettlebell", "Swing con kettlebell", GLUTEOS, KETTLEBELL, 0.7, listOf(FEMORALES, LUMBAR)),
+
+        // Más usos del rack
+        e("rack_pull", "Peso muerto desde el rack (rack pull)", LUMBAR, BARRA, 2.2, listOf(ESPALDA_ALTA, TRAPECIO, GLUTEOS),
+            consejos = "Barra apoyada en los seguros a la altura de la rodilla. Recorrido corto: ideal para aprender el peso muerto."),
+        e("remo_invertido", "Remo invertido en el rack", ESPALDA_ALTA, PESO_CORPORAL, 1.3, listOf(DORSALES, BICEPS), CORPORAL, 0.6,
+            consejos = "Cuanto más horizontal el cuerpo, más difícil. Barra más alta = más fácil."),
+        e("press_landmine", "Press landmine", HOMBROS, BARRA, 0.6, listOf(PECHO, TRICEPS),
+            consejos = "Un extremo de la barra en la esquina del rack o del suelo. Anota solo los discos que pones."),
+        e("zancada_barra", "Zancada atrás con barra", CUADRICEPS, BARRA, 0.9, listOf(GLUTEOS, FEMORALES),
+            consejos = "Saca la barra del rack como en la sentadilla y da el paso atrás."),
+        e("gemelos_barra", "Gemelos de pie con barra", GEMELOS, BARRA, 1.5,
+            consejos = "Saca la barra del rack; si tienes un disco o escalón, pon la punta de los pies encima."),
     )
 
     private val porId = ejercicios.associateBy { it.id }

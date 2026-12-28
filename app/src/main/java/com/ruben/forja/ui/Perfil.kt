@@ -232,13 +232,24 @@ fun PantallaAjustes() {
                     )
                     Text(partes.joinToString(" · "), fontWeight = FontWeight.SemiBold)
                     Text(
-                        listOf(aj.objetivo.nombre, aj.experiencia.nombre.lowercase(), aj.material.nombre, "${aj.minutos} min por sesión").joinToString(" · "),
+                        listOf(aj.objetivo.nombre, aj.experiencia.nombre.lowercase(), Requisitos.resumen(aj.herramientas).lowercase(), "${aj.minutos} min por sesión").joinToString(" · "),
                         color = C.tenue, fontSize = 13.sp,
                     )
                     if (aj.lesiones.isNotEmpty()) Text("Evitar: " + aj.lesiones.joinToString(", ") { it.nombre.lowercase() }, color = C.tenue, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
                     BotonSecundario("Repetir cuestionario y crear plan nuevo") {
                         Nav.pila.clear(); Almacen.ajustes { it.copy(datosCompletos = false) }
+                    }
+                }
+
+                Seccion("Mi material")
+                Tarjeta(onClick = { Nav.ir(Pantalla.Material) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(Requisitos.resumen(aj.herramientas), fontWeight = FontWeight.SemiBold)
+                            Text("Cambia lo que tienes y mira qué ejercicios puedes hacer", color = C.tenue, fontSize = 13.sp)
+                        }
+                        Icon(Icons.Rounded.ChevronRight, null, tint = C.tenue)
                     }
                 }
 

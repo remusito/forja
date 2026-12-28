@@ -114,11 +114,9 @@ fun Bienvenida() {
                         }
                     }
                     6 -> {
-                        Titulo("¿Dónde vas a entrenar?")
-                        Material.entries.forEach { m ->
-                            val icono = when (m) { Material.GIMNASIO -> Icons.Rounded.FitnessCenter; Material.MANCUERNAS -> Icons.Rounded.Home; Material.SIN_MATERIAL -> Icons.Rounded.SelfImprovement }
-                            OpcionDetalle(m.nombre, m.descripcion, icono, a.material == m) { a = a.copy(material = m) }
-                        }
+                        Titulo("¿Qué material tienes?")
+                        Subtitulo("Marca todo lo que tengas. Solo te propondremos ejercicios que puedas hacer.")
+                        SelectorMaterial(a.herramientas) { a = a.copy(herramientas = it) }
                     }
                     7 -> {
                         Titulo("¿Tienes alguna molestia o lesión?")

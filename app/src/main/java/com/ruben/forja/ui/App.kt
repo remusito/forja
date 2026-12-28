@@ -54,6 +54,7 @@ sealed interface Pantalla {
     data object Peso : Pantalla
     data object Plantillas : Pantalla
     data object Historial : Pantalla
+    data object Material : Pantalla
 }
 
 enum class Pestana(val titulo: String, val icono: ImageVector) {
@@ -98,6 +99,7 @@ fun App() {
             is Pantalla.Musculo -> PantallaMusculo(arriba.m)
             Pantalla.Ajustes -> PantallaAjustes()
             Pantalla.Peso -> PantallaPeso()
+            Pantalla.Material -> PantallaMaterial()
             Pantalla.Plantillas -> PantallaPlantillas()
             Pantalla.Historial -> PantallaHistorial()
         }

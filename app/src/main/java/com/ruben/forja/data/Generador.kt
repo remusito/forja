@@ -8,25 +8,25 @@ object Generador {
     // Cada hueco es una lista de candidatos por orden de preferencia; se usa el primero permitido y no repetido en el día.
     private val empujeH = listOf("press_banca", "press_mancuernas", "press_pecho_maquina", "flexiones")
     private val empujeInclinado = listOf("press_inclinado_mancuernas", "press_inclinado_barra", "press_pecho_maquina", "flexiones")
-    private val empujeV = listOf("press_militar", "press_hombro_mancuernas", "press_hombro_maquina", "press_arnold")
-    private val laterales = listOf("elevaciones_laterales", "laterales_polea")
-    private val tironV = listOf("dominadas", "jalon", "chin_ups")
-    private val tironH = listOf("remo_barra", "remo_polea", "remo_mancuerna", "remo_maquina", "chin_ups")
-    private val tironH2 = listOf("remo_polea", "remo_mancuerna", "remo_maquina", "remo_t", "remo_barra")
-    private val posterior = listOf("face_pull", "pajaros", "posterior_maquina")
+    private val empujeV = listOf("press_militar", "press_hombro_mancuernas", "press_hombro_maquina", "press_arnold", "press_landmine")
+    private val laterales = listOf("elevaciones_laterales", "laterales_polea", "press_landmine")
+    private val tironV = listOf("dominadas", "jalon", "chin_ups", "remo_invertido")
+    private val tironH = listOf("remo_barra", "remo_polea", "remo_mancuerna", "remo_maquina", "remo_invertido", "chin_ups")
+    private val tironH2 = listOf("remo_polea", "remo_mancuerna", "remo_maquina", "remo_t", "remo_barra", "remo_invertido")
+    private val posterior = listOf("face_pull", "pajaros", "posterior_maquina", "remo_invertido")
     private val sentadilla = listOf("sentadilla", "hack", "prensa", "sentadilla_goblet", "sentadilla_bulgara", "sentadilla_aire")
     private val prensaPrimero = listOf("prensa", "hack", "sentadilla", "sentadilla_goblet", "sentadilla_aire")
-    private val bisagra = listOf("peso_muerto_rumano", "peso_muerto", "hip_thrust", "swing_kettlebell", "puente_gluteo", "hiperextensiones")
+    private val bisagra = listOf("peso_muerto_rumano", "peso_muerto", "rack_pull", "hip_thrust", "swing_kettlebell", "puente_gluteo", "hiperextensiones")
     private val gluteo = listOf("hip_thrust", "puente_gluteo", "swing_kettlebell", "peso_muerto_rumano")
-    private val unilateral = listOf("sentadilla_bulgara", "zancadas", "sentadilla_aire", "sentadilla_goblet")
+    private val unilateral = listOf("sentadilla_bulgara", "zancada_barra", "zancadas", "sentadilla_aire", "sentadilla_goblet")
     private val femoral = listOf("curl_femoral_tumbado", "curl_femoral_sentado", "nordico", "puente_gluteo")
     private val cuadriceps = listOf("extension_cuadriceps", "sentadilla_goblet", "sentadilla_aire")
-    private val gemelos = listOf("gemelos_pie", "gemelos_sentado", "gemelos_prensa")
+    private val gemelos = listOf("gemelos_pie", "gemelos_barra", "gemelos_sentado", "gemelos_prensa")
     private val biceps = listOf("curl_barra", "curl_mancuernas", "curl_polea", "curl_martillo")
     private val biceps2 = listOf("curl_martillo", "curl_inclinado", "curl_polea", "curl_mancuernas")
     private val triceps = listOf("extension_polea", "extension_cuerda", "press_frances", "extension_sobre_cabeza", "fondos_banco", "patada_triceps")
     private val triceps2 = listOf("extension_sobre_cabeza", "extension_cuerda", "patada_triceps", "fondos_banco")
-    private val core = listOf("crunch_polea", "elevaciones_piernas", "rueda_abdominal", "plancha", "crunch")
+    private val core = listOf("crunch_polea", "elevaciones_piernas", "rueda_abdominal", "pallof", "plancha", "crunch")
 
     private class Dia(val nombre: String, val huecos: List<List<String>>)
 
@@ -53,15 +53,10 @@ object Generador {
     private val evitar: Map<Lesion, Set<String>> = mapOf(
         Lesion.HOMBRO to setOf("press_militar", "press_arnold", "press_hombro_mancuernas", "press_hombro_maquina", "press_banca", "press_declinado", "fondos", "fondos_banco", "remo_al_menton", "extension_sobre_cabeza", "elevaciones_frontales"),
         Lesion.CODO_MUNECA to setOf("press_frances", "extension_sobre_cabeza", "curl_barra", "curl_predicador", "chin_ups", "fondos", "fondos_banco", "rueda_abdominal", "press_cerrado"),
-        Lesion.ESPALDA_BAJA to setOf("peso_muerto", "buenos_dias", "remo_barra", "remo_t", "sentadilla", "sentadilla_frontal", "peso_muerto_rumano", "hiperextensiones", "swing_kettlebell", "press_militar"),
-        Lesion.RODILLA to setOf("sentadilla", "sentadilla_frontal", "hack", "sentadilla_bulgara", "zancadas", "extension_cuadriceps", "sentadilla_aire", "nordico"),
+        Lesion.ESPALDA_BAJA to setOf("peso_muerto", "buenos_dias", "remo_barra", "remo_t", "sentadilla", "sentadilla_frontal", "peso_muerto_rumano", "hiperextensiones", "swing_kettlebell", "press_militar", "rack_pull", "zancada_barra", "gemelos_barra"),
+        Lesion.RODILLA to setOf("sentadilla", "sentadilla_frontal", "hack", "sentadilla_bulgara", "zancadas", "extension_cuadriceps", "sentadilla_aire", "nordico", "zancada_barra"),
     )
 
-    private fun materialPermite(m: Material, e: Ejercicio): Boolean = when (m) {
-        Material.GIMNASIO -> true
-        Material.MANCUERNAS -> e.equipo in setOf(Equipo.MANCUERNAS, Equipo.PESO_CORPORAL, Equipo.KETTLEBELL, Equipo.BANDA)
-        Material.SIN_MATERIAL -> e.equipo == Equipo.PESO_CORPORAL
-    }
 
     /** Repeticiones y descanso para el ejercicio principal (true) o accesorio (false). */
     private fun dosis(o: Objetivo, principal: Boolean): Triple<Int, Int, Int> = when (o) {
@@ -87,7 +82,7 @@ object Generador {
             val elegidos = d.huecos.mapNotNull { candidatos ->
                 candidatos.firstOrNull { cid ->
                     val ej = Catalogo.buscar(cid) ?: return@firstOrNull false
-                    cid !in usados && materialPermite(a.material, ej) && a.lesiones.none { cid in (evitar[it] ?: emptySet()) }
+                    cid !in usados && Requisitos.puede(ej, a.herramientas) && a.lesiones.none { cid in (evitar[it] ?: emptySet()) }
                 }?.also { usados += it }
             }
             // Ajustar al tiempo disponible: cada serie ≈ 45 s de trabajo + el descanso
@@ -104,7 +99,7 @@ object Generador {
             }
             DiaPlan(d.nombre, ejercicios)
         }
-        val desc = listOf(a.objetivo.nombre, "${a.objetivoSemanal} días", a.material.nombre, "~${a.minutos} min").joinToString(" · ")
+        val desc = listOf(a.objetivo.nombre, "${a.objetivoSemanal} días", Requisitos.resumen(a.herramientas), "~${a.minutos} min").joinToString(" · ")
         return Plan(id, "Mi plan personalizado", desc, dias)
     }
 }

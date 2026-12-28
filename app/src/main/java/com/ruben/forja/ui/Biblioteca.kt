@@ -38,6 +38,9 @@ private fun ListaEjercicios(
     var equipo by remember { mutableStateOf<Equipo?>(null) }
     var crear by remember { mutableStateOf(false) }
     val e = Almacen.estado
+    val tengo = e.ajustes.herramientas
+    val todoElMaterial = tengo.containsAll(Herramienta.entries)
+    var conMiMaterial by remember { mutableStateOf(!todoElMaterial) }
     // Los más usados primero cuando no se busca nada
     val usos = remember(e.historial) {
         e.historial.flatMap { s -> s.ejercicios.map { it.ejercicioId } }.groupingBy { it }.eachCount()
@@ -45,6 +48,7 @@ private fun ListaEjercicios(
     val lista = Almacen.todos().filter {
         (musculo == null || it.musculo == musculo || musculo in it.secundarios) &&
             (equipo == null || it.equipo == equipo) &&
+            (!conMiMaterial || todoElMaterial || Requisitos.puede(it, tengo)) &&
             (buscar.isBlank() || normalizar(it.nombre).contains(normalizar(buscar.trim())))
     }.sortedWith(compareByDescending<Ejercicio> { usos[it.id] ?: 0 }.thenBy { it.nombre })
 
@@ -60,6 +64,10 @@ private fun ListaEjercicios(
             items(Musculo.entries) { m -> FilterChip(musculo == m, { musculo = if (musculo == m) null else m }, { Text(m.nombre) }) }
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!todoElMaterial) item {
+                FilterChip(conMiMaterial, { conMiMaterial = !conMiMaterial }, { Text("Con mi material") },
+                    leadingIcon = { Icon(Icons.Rounded.Home, null, Modifier.size(18.dp)) })
+            }
             items(Equipo.entries) { q -> FilterChip(equipo == q, { equipo = if (equipo == q) null else q }, { Text(q.nombre) }) }
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
@@ -109,6 +117,17 @@ private fun ListaEjercicios(
 fun PestanaBiblioteca() {
     Column(Modifier.fillMaxSize()) {
         Text("Ejercicios", fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(16.dp))
+        Tarjeta(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp), onClick = { Nav.ir(Pantalla.Material) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Home, null, tint = C.acento)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Qué puedo hacer con mi material", fontWeight = FontWeight.SemiBold)
+                    Text(Requisitos.resumen(Almacen.estado.ajustes.herramientas) + " · ejercicios por zona y cómo se hacen", color = C.tenue, fontSize = 13.sp)
+                }
+                Icon(Icons.Rounded.ChevronRight, null, tint = C.tenue)
+            }
+        }
         ListaEjercicios(null, false, Modifier.weight(1f)) { Nav.ir(Pantalla.Ejercicio(it.id)) }
     }
 }
@@ -210,6 +229,7 @@ fun PantallaEjercicio(id: String) {
                         }
                     }
                 }
+                ComoSeHace(ej)
             }
 
             if (ej.estandar > 0) item {
