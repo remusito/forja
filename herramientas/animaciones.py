@@ -390,6 +390,22 @@ def remo_inv(hombro):
 anim("remo_invertido", [remo_inv((41, 91)), remo_inv((44, 69))],
      [rack(x=28, x2=58, arriba=-10, seguro=RI_BARRA[1] + 2.5)], [{"t": "barra", "en": "mano"}])
 
+# Remo con TRX: cuerpo recto inclinado hacia atrás, pies delante, cintas colgadas de un punto alto
+TRX_ANCLA, TRX_TOB = (112, -25), (88, 95)
+
+
+def remo_trx(grados, mano):
+    hombro = add(TRX_TOB, d(180 + grados), TRONCO + MUSLO + PIERNA)  # hacia arriba y atrás
+    c, t = recto(TRX_TOB, hombro)
+    m = mano if mano else add(hombro, (lambda v: (v[0] / math.hypot(*v) * 30.9, v[1] / math.hypot(*v) * 30.9))(sub(TRX_ANCLA, hombro)))
+    return P(c, t, TRX_TOB, (round(m[0], 2), round(m[1], 2)), pt=150, codo="abajo")
+
+
+_trx_arriba_h = add(TRX_TOB, d(180 + 22), TRONCO + MUSLO + PIERNA)
+_trx_medio_h = add(TRX_TOB, d(180 + 32), TRONCO + MUSLO + PIERNA)
+anim("remo_trx", [remo_trx(42, None), remo_trx(32, add(_trx_medio_h, (20, -12))), remo_trx(22, add(_trx_arriba_h, (11, -3)))],
+     carga=[{"t": "cable", "de": list(TRX_ANCLA)}], vuelta=True, dur=0.5)
+
 anim("remo_barra", [P((47, 56), 118, (60, TOB), (74, 75)), P((47, 56), 118, (60, TOB), (62, 61), codo="arriba")],
      carga=[{"t": "barra", "en": "mano"}])
 
@@ -479,7 +495,7 @@ EJERCICIOS = {
     "press_frances": "press_frances", "flexiones": "flexiones", "plancha": "plancha", "fondos": "fondos",
     "fondos_banco": "fondos_banco",
     "dominadas": "dominadas", "chin_ups": "dominadas", "colgado_barra": "colgado_barra", "elevaciones_piernas": "elevaciones_piernas",
-    "remo_invertido": "remo_invertido", "remo_barra": "remo_barra", "remo_mancuerna": "remo_mancuerna", "remo_t": "remo_t",
+    "remo_invertido": "remo_invertido", "remo_trx": "remo_trx", "remo_barra": "remo_barra", "remo_mancuerna": "remo_mancuerna", "remo_t": "remo_t",
     "jalon": "jalon", "jalon_estrecho": "jalon", "remo_polea": "remo_polea", "remo_maquina": "remo_polea", "face_pull": "face_pull",
     "press_militar": "press_militar", "press_hombro_mancuernas": "press_hombro_mancuernas", "press_arnold": "press_hombro_mancuernas",
     "press_landmine": "press_landmine", "elevaciones_frontales": "elevaciones_frontales", "remo_al_menton": "remo_al_menton",

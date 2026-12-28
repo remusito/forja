@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruben.forja.data.*
 
-private const val PASOS = 10
+private const val PASOS = 11
 
 /** Cuestionario inicial. Los usuarios que ya pasaron la bienvenida de la 1.0 empiezan en el paso 1 con sus datos puestos. */
 @Composable
@@ -30,6 +30,7 @@ fun Bienvenida() {
     val inicial = Almacen.estado.ajustes
     var paso by remember { mutableIntStateOf(if (inicial.bienvenidaVista) 1 else 0) }
     var a by remember { mutableStateOf(inicial) }
+    var sitio by remember { mutableStateOf(Requisitos.sitio(inicial.herramientas)) }
     var edad by remember { mutableStateOf(if (inicial.edad > 0) inicial.edad.toString() else "") }
     var altura by remember { mutableStateOf(if (inicial.altura > 0) inicial.altura.toString() else "") }
     var peso by remember { mutableStateOf(Calc.kg(inicial.pesoCorporal)) }
@@ -37,7 +38,7 @@ fun Bienvenida() {
     val edadOk = edad.toIntOrNull()?.let { it in 12..99 } == true
     val alturaOk = altura.toIntOrNull()?.let { it in 120..230 } == true
     val pesoOk = peso.replace(',', '.').toDoubleOrNull()?.let { it in 25.0..300.0 } == true
-    val puedeSeguir = when (paso) { 2 -> edadOk && alturaOk; 3 -> pesoOk; else -> true }
+    val puedeSeguir = when (paso) { 2 -> edadOk && alturaOk; 3 -> pesoOk; 6 -> sitio != null || inicial.bienvenidaVista; else -> true }
 
     fun conDatos() = a.copy(
         edad = edad.toIntOrNull() ?: 0, altura = altura.toIntOrNull() ?: 0,
@@ -114,11 +115,16 @@ fun Bienvenida() {
                         }
                     }
                     6 -> {
-                        Titulo("¿Qué material tienes?")
-                        Subtitulo("Marca todo lo que tengas. Solo te propondremos ejercicios que puedas hacer.")
-                        SelectorMaterial(a.herramientas) { a = a.copy(herramientas = it) }
+                        Titulo("¿Dónde vas a entrenar?")
+                        Subtitulo("Elige lo que más se parezca; en el siguiente paso lo ajustas.")
+                        TarjetasSitio(sitio) { t -> sitio = t; a = a.copy(herramientas = t.material) }
                     }
                     7 -> {
+                        Titulo("¿Es este tu material?")
+                        Subtitulo("Marca lo que tienes. Puedes cambiarlo más adelante en Perfil.")
+                        ListaMaterial(a.herramientas) { a = a.copy(herramientas = it) }
+                    }
+                    8 -> {
                         Titulo("¿Tienes alguna molestia o lesión?")
                         Subtitulo("Evitaremos los ejercicios que más cargan esa zona. Puedes marcar varias.")
                         OpcionDetalle("Ninguna", "Puedo hacer todos los ejercicios", Icons.Rounded.CheckCircle, a.lesiones.isEmpty()) { a = a.copy(lesiones = emptySet()) }
@@ -128,7 +134,7 @@ fun Bienvenida() {
                             }
                         }
                     }
-                    8 -> {
+                    9 -> {
                         Titulo("¿Cuánto vas a entrenar?")
                         Text("Días a la semana", color = C.tenue); Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

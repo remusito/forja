@@ -3,6 +3,7 @@ package com.ruben.forja.ui
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,16 +28,109 @@ import com.ruben.forja.data.*
 
 fun iconoHerramienta(h: Herramienta): ImageVector = when (h) {
     Herramienta.RACK -> Icons.Rounded.ViewColumn
+    Herramienta.SMITH -> Icons.Rounded.ViewWeek
     Herramienta.BARRA -> Icons.Rounded.HorizontalRule
     Herramienta.BARRA_Z -> Icons.Rounded.Waves
-    Herramienta.BANCO -> Icons.Rounded.Chair
+    Herramienta.BANCO -> Icons.Rounded.AirlineSeatFlat
+    Herramienta.BANCO_INCLINABLE -> Icons.Rounded.AirlineSeatReclineNormal
+    Herramienta.BANCO_SCOTT -> Icons.Rounded.Chair
+    Herramienta.SILLA_ROMANA -> Icons.Rounded.AirlineSeatLegroomReduced
     Herramienta.MANCUERNAS, Herramienta.KETTLEBELL -> Icons.Rounded.FitnessCenter
     Herramienta.DOMINADAS -> Icons.Rounded.SportsGymnastics
     Herramienta.PARALELAS -> Icons.Rounded.AccessibilityNew
+    Herramienta.TRX -> Icons.Rounded.Link
+    Herramienta.CUERDAS -> Icons.Rounded.Timeline
     Herramienta.BANDAS -> Icons.Rounded.Gesture
     Herramienta.POLEA -> Icons.Rounded.Cable
+    Herramienta.POLEA_DOBLE -> Icons.Rounded.Hub
     Herramienta.MAQUINAS -> Icons.Rounded.PrecisionManufacturing
     Herramienta.RUEDA -> Icons.Rounded.TripOrigin
+}
+
+fun iconoSitio(t: TipoSitio): ImageVector = when (t) {
+    TipoSitio.SIN_MATERIAL -> Icons.Rounded.Home
+    TipoSitio.CASA -> Icons.Rounded.FitnessCenter
+    TipoSitio.CALISTENIA -> Icons.Rounded.SportsGymnastics
+    TipoSitio.GIMNASIO -> Icons.Rounded.Apartment
+}
+
+private fun colorSitio(t: TipoSitio): Color = when (t) {
+    TipoSitio.SIN_MATERIAL -> Color(0xFF3DDC84)
+    TipoSitio.CASA -> Color(0xFF4F8DFF)
+    TipoSitio.CALISTENIA -> Color(0xFFFFC53D)
+    TipoSitio.GIMNASIO -> C.acento
+}
+
+/** Paso 1: cuatro tarjetas grandes con el tipo de sitio. */
+@Composable
+fun TarjetasSitio(elegido: TipoSitio?, onElegir: (TipoSitio) -> Unit) {
+    TipoSitio.entries.chunked(2).forEach { fila ->
+        Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            fila.forEach { t ->
+                val si = t == elegido
+                Column(
+                    Modifier.weight(1f).height(170.dp).clip(RoundedCornerShape(18.dp))
+                        .background(if (si) colorSitio(t).copy(alpha = 0.18f) else C.superficie)
+                        .then(if (si) Modifier.border(2.dp, colorSitio(t), RoundedCornerShape(18.dp)) else Modifier)
+                        .clickable { onElegir(t) }.padding(14.dp),
+                ) {
+                    Text(t.nombre, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 21.sp)
+                    Text(t.descripcion, color = C.tenue, fontSize = 12.sp, lineHeight = 15.sp)
+                    Spacer(Modifier.weight(1f))
+                    Icon(iconoSitio(t), null, tint = colorSitio(t), modifier = Modifier.size(54.dp).align(Alignment.End))
+                }
+            }
+        }
+    }
+}
+
+/** Paso 2: todo el material por categorías; la casilla de la categoría marca o desmarca el grupo entero. */
+@Composable
+fun ListaMaterial(tengo: Set<Herramienta>, onCambio: (Set<Herramienta>) -> Unit) {
+    Categoria.entries.forEach { cat ->
+        val deCat = Herramienta.entries.filter { it.categoria == cat }
+        val todas = tengo.containsAll(deCat)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp).clip(RoundedCornerShape(10.dp))
+                .clickable { onCambio(if (todas) tengo - deCat.toSet() else tengo + deCat) }.padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(cat.nombre, fontWeight = FontWeight.Bold, fontSize = 19.sp, modifier = Modifier.weight(1f))
+            Marca(todas, parcial = !todas && deCat.any { it in tengo })
+        }
+        deCat.forEach { h ->
+            val si = h in tengo
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (si) C.superficie2 else C.superficie)
+                    .clickable { onCambio(if (si) tengo - h else tengo + h) }.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(46.dp).clip(RoundedCornerShape(12.dp)).background(if (si) C.acento.copy(alpha = 0.2f) else C.fondo), contentAlignment = Alignment.Center) {
+                    Icon(iconoHerramienta(h), null, tint = if (si) C.acento else C.tenue, modifier = Modifier.size(26.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(h.nombre, fontWeight = FontWeight.SemiBold, color = if (si) C.texto else C.tenue)
+                    Text(h.descripcion, color = C.tenue, fontSize = 12.sp)
+                }
+                Marca(si)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Marca(si: Boolean, parcial: Boolean = false) {
+    Box(
+        Modifier.size(26.dp).clip(CircleShape)
+            .background(if (si) C.acento else Color.Transparent)
+            .border(2.dp, if (si || parcial) C.acento else C.tenue.copy(alpha = 0.5f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (si) Icon(Icons.Rounded.Check, null, tint = Color.Black, modifier = Modifier.size(16.dp))
+        else if (parcial) Box(Modifier.size(10.dp, 2.dp).background(C.acento))
+    }
 }
 
 /** Zonas del cuerpo para la tabla, agrupando músculos. */
@@ -49,35 +143,16 @@ enum class Zona(val nombre: String, val musculos: Set<Musculo>) {
     ABDOMEN("Abdomen", setOf(Musculo.ABDOMINALES)),
 }
 
-/** Lista de material con casillas, y atajos para gimnasio completo o nada. */
+/** Atajos por tipo de sitio y la lista completa, para la pantalla "Mi material". */
 @Composable
 fun SelectorMaterial(tengo: Set<Herramienta>, onCambio: (Set<Herramienta>) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(tengo.containsAll(Herramienta.entries), { onCambio(Herramienta.entries.toSet()) }, { Text("Voy a un gimnasio") },
-            leadingIcon = { Icon(Icons.Rounded.FitnessCenter, null, Modifier.size(18.dp)) })
-        FilterChip(tengo.isEmpty(), { onCambio(emptySet()) }, { Text("Sin material") },
-            leadingIcon = { Icon(Icons.Rounded.SelfImprovement, null, Modifier.size(18.dp)) })
-    }
-    Spacer(Modifier.height(8.dp))
-    Herramienta.entries.forEach { h ->
-        val si = h in tengo
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
-                .background(if (si) C.acento.copy(alpha = 0.16f) else C.superficie)
-                .clickable { onCambio(if (si) tengo - h else tengo + h) }.padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(38.dp).clip(CircleShape).background(if (si) C.acento else C.superficie2), contentAlignment = Alignment.Center) {
-                Icon(iconoHerramienta(h), null, tint = if (si) Color.Black else C.tenue, modifier = Modifier.size(22.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(h.nombre, fontWeight = FontWeight.SemiBold, color = if (si) C.acento else C.texto)
-                Text(h.descripcion, color = C.tenue, fontSize = 12.sp)
-            }
-            Checkbox(si, { onCambio(if (si) tengo - h else tengo + h) })
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(TipoSitio.entries) { t ->
+            FilterChip(Requisitos.sitio(tengo) == t, { onCambio(t.material) }, { Text(t.nombre) },
+                leadingIcon = { Icon(iconoSitio(t), null, Modifier.size(18.dp)) })
         }
     }
+    ListaMaterial(tengo, onCambio)
 }
 
 /** Chips con el material de una forma de hacer el ejercicio; marca en rojo lo que falta. */

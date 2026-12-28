@@ -144,6 +144,10 @@ object Catalogo {
             consejos = "Un extremo de la barra en la esquina del rack o del suelo. Anota solo los discos que pones."),
         e("zancada_barra", "Zancada atrás con barra", CUADRICEPS, BARRA, 0.9, listOf(GLUTEOS, FEMORALES),
             consejos = "Saca la barra del rack como en la sentadilla y da el paso atrás."),
+        e("remo_trx", "Remo con TRX", ESPALDA_ALTA, PESO_CORPORAL, 1.1, listOf(DORSALES, BICEPS), CORPORAL, 0.5,
+            consejos = "Cuanto más tumbado el cuerpo (pies más adelante), más difícil."),
+        e("cuerdas_batalla", "Cuerdas de batalla", HOMBROS, OTRO, 0.0, listOf(ABDOMINALES, ANTEBRAZOS), TIEMPO,
+            consejos = "Series por tiempo: 20-40 segundos de ondas rápidas y descanso."),
         e("gemelos_barra", "Gemelos de pie con barra", GEMELOS, BARRA, 1.5,
             consejos = "Saca la barra del rack; si tienes un disco o escalón, pon la punta de los pies encima."),
     )

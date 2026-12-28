@@ -69,6 +69,16 @@ object Tecnicas {
             "Empuja hasta estirar los brazos."),
 
         // Espalda
+        "remo_trx" to t("Dejar caer la cadera: cuerpo recto como en una plancha.", null,
+            "Agarra las asas del TRX y camina hacia delante hasta que el cuerpo quede inclinado.",
+            "Brazos estirados, cuerpo recto de la cabeza a los talones.",
+            "Tira del pecho hacia las asas juntando los omóplatos.",
+            "Baja despacio. Cuanto más horizontal el cuerpo, más difícil."),
+        "cuerdas_batalla" to t("Hacer las ondas solo con los brazos y la espalda encorvada.", null,
+            "Agarra un extremo de la cuerda con cada mano, de pie con las rodillas algo dobladas.",
+            "Pecho arriba y abdomen firme.",
+            "Sube y baja los brazos rápido, alternando o a la vez, para hacer ondas.",
+            "Mantén el ritmo el tiempo marcado."),
         "dominadas" to t("Hacer medias repeticiones: estira los brazos del todo abajo.", "Usa la barra de arriba del rack. Si no llegas, ponte un banco o un cajón debajo.",
             "Cuélgate con agarre algo más ancho que los hombros, palmas hacia delante.",
             "Lleva los hombros hacia abajo y atrás antes de tirar.",

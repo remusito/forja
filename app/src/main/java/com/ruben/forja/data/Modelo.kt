@@ -192,7 +192,7 @@ object Json {
         put("vibrar", a.vibrar); put("sonido", a.sonido); put("bienvenidaVista", a.bienvenidaVista)
         put("edad", a.edad); put("altura", a.altura); put("objetivo", a.objetivo.name); put("experiencia", a.experiencia.name)
         put("material", a.material.name); put("lesiones", JSONArray(a.lesiones.map { it.name })); put("minutos", a.minutos)
-        put("herramientas", JSONArray(a.herramientas.map { it.name }))
+        put("herramientas", JSONArray(a.herramientas.map { it.name })); put("herramientasV", 2)
         put("datosCompletos", a.datosCompletos)
     }
 
@@ -213,6 +213,7 @@ object Json {
         lesiones = o.optJSONArray("lesiones")?.let { a -> (0 until a.length()).mapNotNull { i -> Lesion.entries.firstOrNull { it.name == a.getString(i) } }.toSet() } ?: emptySet(),
         minutos = o.optInt("minutos", 60),
         herramientas = o.optJSONArray("herramientas")?.let { a -> (0 until a.length()).mapNotNull { i -> Herramienta.entries.firstOrNull { it.name == a.getString(i) } }.toSet() }
+            ?.let { if (o.optInt("herramientasV", 1) < 2) Requisitos.migrar13(it) else it }
             ?: Requisitos.desde(enumDe(o.optString("material"), Material.GIMNASIO)),
         datosCompletos = o.optBoolean("datosCompletos", false),
     )
